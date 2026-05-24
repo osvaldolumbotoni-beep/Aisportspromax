@@ -1,0 +1,1201 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>AI SPORTS PRO MAX | Versão Final</title>
+  <style>
+    *{margin:0;padding:0;box-sizing:border-box;}
+    body{
+      font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+      background:#05070a;
+      color:#fff;
+      min-height:100vh;
+      padding:14px;
+      max-width:550px;
+      margin:0 auto;
+      line-height:1.4;
+    }
+    .header{
+      text-align:center;
+      padding:22px 0 14px;
+      border-bottom:1px solid rgba(0,212,255,0.08);
+      margin-bottom:16px;
+    }
+    .header h1{
+      font-size:1.9rem;
+      font-weight:800;
+      background:linear-gradient(135deg,#00d4ff,#00ff88);
+      -webkit-background-clip:text;
+      -webkit-text-fill-color:transparent;
+      letter-spacing:-0.5px;
+    }
+    .header .subtitle{color:#8892a4;font-size:0.8rem;margin-top:2px;font-weight:400;}
+    .modo-selector{display:flex;justify-content:center;gap:8px;margin:12px 0;}
+    .modo-btn{
+      padding:8px 18px;border-radius:20px;border:2px solid rgba(0,212,255,0.3);
+      background:transparent;color:#aaa;font-weight:600;font-size:0.8rem;cursor:pointer;transition:all 0.2s;
+    }
+    .modo-btn.active{
+      background:rgba(0,212,255,0.15);border-color:#00d4ff;color:#00d4ff;
+      box-shadow:0 0 12px rgba(0,212,255,0.2);
+    }
+    .status-indicator{
+      display:flex;align-items:center;justify-content:center;gap:8px;font-size:0.75rem;margin-top:8px;font-weight:500;
+    }
+    .status-dot{width:8px;height:8px;border-radius:50%;background:#555;transition:all 0.3s;}
+    .status-dot.online{background:#00ff88;box-shadow:0 0 10px rgba(0,255,136,0.6);}
+    .status-dot.offline{background:#ff4757;box-shadow:0 0 10px rgba(255,71,87,0.6);}
+
+    .card-title-row {
+      display: flex;align-items: center;justify-content: space-between;margin-bottom: 4px;
+    }
+    .card-title{
+      color:#00d4ff;font-weight:700;font-size:0.85rem;display:flex;align-items:center;gap:8px;
+      text-transform:uppercase;letter-spacing:0.3px;
+    }
+    .card-title .icon{
+      font-size:1.1rem;width:30px;height:30px;border-radius:8px;
+      background:rgba(0,212,255,0.08);display:flex;align-items:center;justify-content:center;
+      border:1px solid rgba(0,212,255,0.12);
+    }
+    .data-label-right {
+      font-size:0.7rem;color:#aaa;font-weight:500;text-align:right;
+    }
+    .data-navegacao {
+      display: flex;align-items: center;justify-content: center;gap: 6px;margin-bottom: 10px;
+    }
+    .data-btn {
+      padding:6px 12px;border-radius:16px;border:1px solid rgba(0,212,255,0.3);
+      background:transparent;color:#aaa;font-size:0.7rem;font-weight:600;cursor:pointer;transition:all 0.2s;
+    }
+    .data-btn.ativo{background:rgba(0,212,255,0.15);border-color:#00d4ff;color:#00d4ff;box-shadow:0 0 10px rgba(0,212,255,0.2);}
+    .filtros-rapidos{display:flex;gap:6px;margin-bottom:8px;}
+    .filtro-btn{
+      flex:1;padding:6px 10px;border-radius:16px;border:1px solid rgba(0,212,255,0.3);
+      background:transparent;color:#aaa;font-size:0.7rem;font-weight:600;cursor:pointer;transition:all 0.2s;
+    }
+    .filtro-btn.active{background:rgba(0,212,255,0.15);color:#00d4ff;border-color:#00d4ff;}
+    .card{
+      background:rgba(255,255,255,0.02);border:1px solid rgba(0,212,255,0.1);
+      border-radius:16px;padding:18px 16px;margin-bottom:14px;
+      backdrop-filter:blur(8px);transition:all 0.2s ease;box-shadow:0 2px 12px rgba(0,0,0,0.4);
+    }
+    .odd-inputs {display: flex;flex-wrap: wrap;gap: 8px;margin-bottom: 12px;}
+    .odd-field {flex: 1 1 40%;min-width:80px;}
+    .odd-field label {font-size:0.7rem;color:#aaa;display:block;margin-bottom:4px;font-weight:500;}
+    .odd-field input {
+      width:100%;padding:8px 10px;border-radius:10px;border:1px solid rgba(0,212,255,0.3);
+      background:#0c1015;color:#fff;font-size:0.8rem;text-align:center;
+    }
+    .odd-field input:focus{outline:none;border-color:#00ff88;box-shadow:0 0 0 2px rgba(0,255,136,0.2);}
+    select{
+      width:100%;padding:12px 14px;margin-top:6px;border-radius:12px;
+      border:2px solid rgba(0,212,255,0.3);background:#0c1015;color:#e0e0e0;
+      font-size:0.85rem;font-weight:500;letter-spacing:0.2px;appearance:none;-webkit-appearance:none;
+      background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2300d4ff' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat:no-repeat;background-position:right 14px center;background-size:12px;transition:all 0.2s;
+    }
+    select:focus{outline:none;border-color:#00ff88;box-shadow:0 0 0 2px rgba(0,255,136,0.15);}
+    select option{background:#0c1015;color:#e0e0e0;padding:10px;font-size:0.85rem;}
+    .trend-badge{font-size:0.7rem;padding:2px 6px;border-radius:8px;margin-left:4px;font-weight:600;}
+    .trend-over{background:rgba(0,212,255,0.2);color:#00d4ff;}
+    .trend-btts{background:rgba(168,143,254,0.2);color:#a29bfe;}
+    .trend-corners{background:rgba(253,203,110,0.2);color:#fdcb6e;}
+    button{
+      width:100%;padding:12px;margin-top:10px;border-radius:12px;border:none;
+      font-weight:700;font-size:0.85rem;cursor:pointer;letter-spacing:0.3px;transition:all 0.2s;
+      display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 12px rgba(0,0,0,0.5);
+    }
+    .btn-primary{background:linear-gradient(135deg,#00d4ff,#007acc);color:#000;}
+    .btn-primary:hover{transform:translateY(-1px);box-shadow:0 8px 20px rgba(0,212,255,0.25);}
+    .btn-primary:active{transform:scale(0.98);}
+    button:disabled{opacity:0.4;cursor:not-allowed;transform:none!important;box-shadow:none!important;}
+    .resultado-item {
+      display:flex;justify-content:space-between;align-items:center;padding:10px 0;
+      border-bottom:1px solid rgba(255,255,255,0.04);
+    }
+    .resultado-mercado{font-weight:600;font-size:0.85rem;color:#ccc;}
+    .resultado-odds{font-size:0.8rem;color:#aaa;}
+    .resultado-decisao{font-weight:700;font-size:0.85rem;padding:4px 12px;border-radius:14px;}
+    .decisao-apostar{background:rgba(0,255,136,0.15);color:#00ff88;border:1px solid rgba(0,255,136,0.3);}
+    .decisao-nao-apostar{background:rgba(255,71,87,0.15);color:#ff4757;border:1px solid rgba(255,71,87,0.3);}
+    .melhor-mercado{
+      background:rgba(255,215,0,0.1);border:1px solid rgba(255,215,0,0.4);border-radius:12px;
+      padding:10px;margin-top:10px;text-align:center;font-weight:700;color:#ffd700;font-size:0.9rem;
+    }
+    .maior-probabilidade{
+      background:rgba(0,212,255,0.1);border:1px solid rgba(0,212,255,0.4);border-radius:12px;
+      padding:10px;margin-top:6px;text-align:center;font-weight:700;color:#00d4ff;font-size:0.9rem;
+    }
+    .contexto-liga{font-size:0.65rem;color:#666;margin-bottom:8px;}
+    .nota-fiabilidade{font-size:0.65rem;color:#ffaa33;margin-top:4px;font-style:italic;}
+    .loading-spinner{
+      display:inline-block;width:14px;height:14px;border:2px solid rgba(0,0,0,0.3);
+      border-top-color:#000;border-radius:50%;animation:spin 0.7s linear infinite;margin-right:4px;
+    }
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .toast{
+      position:fixed;top:20px;left:50%;transform:translateX(-50%);padding:10px 22px;
+      border-radius:20px;font-weight:600;font-size:0.8rem;z-index:300;
+      animation:slideDown 0.3s ease;box-shadow:0 10px 24px rgba(0,0,0,0.6);
+    }
+    .toast.success{background:#00e676;color:#000;}
+    .toast.error{background:#ff4757;color:#fff;}
+    .toast.info{background:#00d4ff;color:#000;}
+    @keyframes slideDown{from{top:-50px;opacity:0}to{top:20px;opacity:1}}
+    .fatores-detalhe{font-size:0.65rem;color:#666;margin-top:2px;}
+    .estrelas{color:#ffd700;font-size:0.8rem;margin-left:6px;}
+    .h2h-simulado{font-size:0.7rem;color:#888;font-style:italic;}
+    .cansaço-badge{font-size:0.65rem;background:rgba(255,136,0,0.15);color:#ff8800;padding:2px 6px;border-radius:8px;margin-left:4px;}
+    .fonte-dados{font-size:0.6rem;color:#555;margin-top:2px;font-style:italic;}
+    /* bilhete */
+    .bilhete-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.05);}
+    .bilhete-item span{font-size:0.8rem;}
+    .remover-bilhete{background:none;border:none;color:#ff6666;font-size:1.2rem;cursor:pointer;padding:0 4px;width:auto;margin:0;box-shadow:none;}
+    .remover-bilhete:hover{color:#ff3333;}
+    .btn-limpar{background:#b33;color:white;border:none;padding:8px 16px;border-radius:20px;cursor:pointer;margin-top:10px;margin-right:8px;display:inline-flex;width:auto;}
+    .botoes-bilhete{display:flex;gap:8px;margin-top:10px;}
+    /* barra de tendências */
+    .tendencias-bar{margin-top:8px;padding:6px;background:rgba(0,212,255,0.05);border-radius:8px;font-size:0.7rem;color:#ccc;min-height:24px;display:flex;flex-wrap:wrap;gap:4px;}
+    .tendencias-bar .trend-badge{font-size:0.6rem;padding:2px 6px;border-radius:6px;font-weight:600;display:inline-block;}
+    .api-indicator{font-size:0.6rem;color:#888;margin-top:2px;text-align:right;}
+    .cache-note{font-size:0.6rem;color:#888;margin-left:6px;}
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>⚽ AI SPORTS PRO MAX</h1>
+  <p class="subtitle" id="subtitleModo">Análise Individual · Clubes</p>
+  <div class="modo-selector">
+    <button class="modo-btn active" id="btnModoClubes" onclick="alternarModo('clubes')">🏆 Clubes</button>
+    <button class="modo-btn" id="btnModoSelecoes" onclick="alternarModo('selecoes')">🌍 Seleções</button>
+  </div>
+  <div class="status-indicator" id="statusIndicator">
+    <span class="status-dot" id="statusDot"></span>
+    <span id="statusText">A verificar...</span>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title-row">
+    <div class="card-title"><span class="icon">📅</span> Jogos</div>
+    <span class="data-label-right" id="dataLabelRight"></span>
+  </div>
+  <div class="data-navegacao" id="dataNavegacao">
+    <button class="data-btn" data-offset="-1" onclick="mudarData(-1)">◀ Anterior</button>
+    <button class="data-btn ativo" data-offset="0" onclick="mudarData(0)">Hoje</button>
+    <button class="data-btn" data-offset="1" onclick="mudarData(1)">Seguinte ▶</button>
+  </div>
+  <div class="filtros-rapidos">
+    <button class="filtro-btn active" data-filtro="todos" onclick="filtrarJogos('todos')">Todos</button>
+    <button class="filtro-btn" data-filtro="futuros" onclick="filtrarJogos('futuros')">Futuros</button>
+    <button class="filtro-btn" data-filtro="aovivo" onclick="filtrarJogos('aovivo')">Ao Vivo</button>
+    <button class="filtro-btn" data-filtro="terminados" onclick="filtrarJogos('terminados')">Terminados</button>
+  </div>
+  <select id="jogoSelect" onchange="selecionarJogo()">
+    <option value="">A carregar jogos...</option>
+  </select>
+  <div class="tendencias-bar" id="tendenciasBar"></div>
+  <p style="font-size:0.7rem;color:#666;margin-top:4px;" id="statusAPI"></p>
+  <p class="api-indicator" id="statusOddsAPI"></p>
+</div>
+
+<div class="card" id="painelAnalise" style="display:none;">
+  <div class="card-title"><span class="icon">🔍</span> Análise Individual</div>
+  <p style="font-size:0.8rem;color:#aaa;margin-bottom:8px;" id="nomeJogoAnalise"></p>
+  <div class="contexto-liga" id="contextoLiga"></div>
+  <div id="h2hInfo" style="font-size:0.7rem;color:#aaa;margin-bottom:8px;"></div>
+  <div id="cansaçoInfo" style="font-size:0.7rem;color:#ff8800;margin-bottom:8px;"></div>
+  <div class="odd-inputs">
+    <div class="odd-field"><label>Over 2.5 <span class="cache-note" id="cacheNoteOver"></span></label><input type="number" id="oddOver" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>Under 2.5</label><input type="number" id="oddUnder" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>BTTS Sim <span class="cache-note" id="cacheNoteBTTS"></span></label><input type="number" id="oddBTTSsim" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>BTTS Não</label><input type="number" id="oddBTTSnao" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>Over 1.5</label><input type="number" id="oddOver15" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>Esc. Over 7.5</label><input type="number" id="oddCantos75" placeholder="Odd" step="0.01" min="1.01"></div>
+    <div class="odd-field"><label>Esc. Over 9.5</label><input type="number" id="oddCantos95" placeholder="Odd" step="0.01" min="1.01"></div>
+  </div>
+  <button class="btn-primary" id="btnAnalisar" onclick="analisar()">
+    <span class="loading-spinner" style="display:none;" id="spinnerAnalisar"></span>
+    <span id="btnTextAnalisar">🔍 ANALISAR</span>
+  </button>
+  <div id="resultadosAnalise" style="margin-top:12px;"></div>
+  <div id="melhorMercado"></div>
+  <div id="maiorProbabilidade"></div>
+  <div class="fonte-dados" id="fonteDados"></div>
+  <button class="btn-primary" id="btnAdicionarBilhete" onclick="adicionarSelecionadosBilhete()" style="display:none; background:#ffd700; color:#000; margin-top:6px;">➕ Adicionar Selecionados ao Bilhete</button>
+  <div class="nota-fiabilidade" id="notaFiabilidade"></div>
+</div>
+
+<div class="card" id="painelBilhete" style="display:none;">
+  <div class="card-title"><span class="icon">🎫</span> O Meu Bilhete</div>
+  <div id="itensBilhete" style="margin-bottom:8px;"></div>
+  <div class="botoes-bilhete">
+    <button class="btn-limpar" onclick="limparBilhete()">🗑️ Limpar Bilhete</button>
+    <button class="btn-primary" onclick="partilharBilhete()" style="margin-top:0;">📤 Partilhar Bilhete</button>
+  </div>
+</div>
+
+<script>
+// ========== CONFIGURAÇÃO ==========
+const BSD_TOKEN = '147ba183cc8166e443c80eaf2aa0dfa649757b3b';
+const BSD_BASE_URL = 'https://sports.bzzoiro.com/api';
+const ODDS_API_KEY = '6adee28d099226cba88e05bfba60bdde';
+const MAX_PEDIDOS_MES = 500;
+const CHAVE_CACHE = 'cache_odds';
+let jogosDoDia = [];
+let jogoSelecionado = null;
+let ultimaAnalise = null;
+let ultimoJogoDados = null;
+let modoAtual = 'clubes';
+let bilhete = [];
+let dataAtual = new Date();
+let filtroAtual = 'todos';
+let ultimosMercados = [];
+let oddsVieramDaCache = false;
+
+// ========== INDICADOR DE ESTADO ==========
+function atualizarIndicador(online) {
+  const dot = document.getElementById('statusDot');
+  const text = document.getElementById('statusText');
+  dot.className = 'status-dot ' + (online ? 'online' : 'offline');
+  text.textContent = online ? 'Online' : 'Offline';
+}
+window.addEventListener('online', () => { atualizarIndicador(true); carregarJogos(); });
+window.addEventListener('offline', () => atualizarIndicador(false));
+if (!navigator.onLine) atualizarIndicador(false);
+
+// ========== NAVEGAÇÃO DE DATAS ==========
+function mudarData(offset) {
+  if (offset === 0) dataAtual = new Date();
+  else dataAtual.setDate(dataAtual.getDate() + offset);
+  atualizarDataLabel();
+  destacarBotaoAtivo(offset);
+  carregarJogos();
+}
+function destacarBotaoAtivo(offset) {
+  document.querySelectorAll('#dataNavegacao .data-btn').forEach(btn => {
+    btn.classList.toggle('ativo', parseInt(btn.getAttribute('data-offset')) === offset);
+  });
+}
+function atualizarDataLabel() {
+  document.getElementById('dataLabelRight').textContent = dataAtual.toLocaleDateString('pt-PT');
+}
+
+// ========== ALTERNAR MODO ==========
+function alternarModo(modo) {
+  modoAtual = modo;
+  document.getElementById('btnModoClubes').classList.toggle('active', modo === 'clubes');
+  document.getElementById('btnModoSelecoes').classList.toggle('active', modo === 'selecoes');
+  document.getElementById('subtitleModo').textContent = modo === 'clubes' ? 'Análise Individual · Clubes' : 'Análise Individual · Seleções';
+  jogosDoDia = [];
+  jogoSelecionado = null;
+  document.getElementById('jogoSelect').innerHTML = '<option value="">A carregar jogos...</option>';
+  document.getElementById('painelAnalise').style.display = 'none';
+  if (modo === 'selecoes') document.getElementById('dataNavegacao').style.display = 'none';
+  else document.getElementById('dataNavegacao').style.display = 'flex';
+  carregarJogos();
+}
+
+// ========== FORMATAÇÃO DE HORA ==========
+function formatarHora(eventDate) {
+  if (!eventDate) return '--:--';
+  try {
+    const data = new Date(eventDate);
+    if (isNaN(data.getTime())) throw new Error('Data inválida');
+    return data.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+  } catch (e) {
+    const match = eventDate.match(/T(\d{2}):(\d{2})/);
+    if (match) {
+      let hora = parseInt(match[1], 10);
+      const minutos = match[2];
+      hora = (hora + 1) % 24;
+      return `${String(hora).padStart(2, '0')}:${minutos}`;
+    }
+    return '--:--';
+  }
+}
+
+// ========== JOGOS PREDEFINIDOS DE SELEÇÕES ==========
+const jogosSelecoesPredefinidos = [
+  { casa: "Angola", fora: "Nigéria", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Marrocos", fora: "Senegal", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Camarões", fora: "Costa do Marfim", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Egito", fora: "Argélia", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Gana", fora: "Tunísia", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "África do Sul", fora: "RD Congo", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Mali", fora: "Burkina Faso", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Guiné", fora: "Gabão", liga: "Eliminatórias CAN 2027", hora: "--:--" },
+  { casa: "Portugal", fora: "França", liga: "Liga das Nações UEFA", hora: "--:--" },
+  { casa: "Espanha", fora: "Inglaterra", liga: "Liga das Nações UEFA", hora: "--:--" },
+  { casa: "Alemanha", fora: "Itália", liga: "Liga das Nações UEFA", hora: "--:--" },
+  { casa: "Holanda", fora: "Bélgica", liga: "Liga das Nações UEFA", hora: "--:--" },
+  { casa: "Brasil", fora: "Argentina", liga: "Eliminatórias Mundial 2026", hora: "--:--" },
+  { casa: "Uruguai", fora: "Colômbia", liga: "Eliminatórias Mundial 2026", hora: "--:--" },
+  { casa: "Chile", fora: "Paraguai", liga: "Eliminatórias Mundial 2026", hora: "--:--" },
+  { casa: "Equador", fora: "Peru", liga: "Eliminatórias Mundial 2026", hora: "--:--" }
+];
+
+// ========== CLASSIFICAR ESTADO ==========
+function obterEstadoLegivel(statusBruto) {
+  if (!statusBruto) return '--';
+  const s = statusBruto.toLowerCase().trim();
+  if (['inprogress','live','1h','2h','ht','halftime','in_play','1st_half','2nd_half','extra_time','penalties'].includes(s)) return 'AO_VIVO';
+  if (['finished','ft','aet','pen','after_pen','retired','walkover','cancelled','postponed','suspended','interrupted'].includes(s)) return 'TERMINADO';
+  return 'FUTURO';
+}
+
+// ========== CARREGAR JOGOS ==========
+async function carregarJogos() {
+  const select = document.getElementById('jogoSelect');
+  const statusEl = document.getElementById('statusAPI');
+  
+  if (!navigator.onLine) {
+    atualizarIndicador(false);
+    jogosDoDia = [];
+    select.innerHTML = '<option value="">Offline - Sem jogos disponíveis</option>';
+    statusEl.textContent = '🔴 Sem conexão à internet';
+    document.getElementById('painelAnalise').style.display = 'none';
+    return;
+  }
+  
+  atualizarIndicador(true);
+  statusEl.textContent = 'A carregar jogos...';
+  
+  if (modoAtual === 'selecoes') {
+    jogosDoDia = jogosSelecoesPredefinidos.map(j => ({
+      casa: j.casa, fora: j.fora, liga: j.liga, hora: j.hora, status: 'notstarted',
+      dadosBrutos: null, homeScore: null, awayScore: null
+    }));
+    await calcularTendencias();
+    atualizarListaJogos(filtroAtual);
+    statusEl.textContent = `✅ ${jogosDoDia.length} jogos de seleções carregados`;
+    return;
+  }
+  
+  const dataStr = dataAtual.toISOString().split('T')[0];
+  const url = `${BSD_BASE_URL}/events/?date_from=${dataStr}&date_to=${dataStr}&limit=100`;
+  
+  try {
+    const resp = await fetch(url, { headers: { 'Authorization': `Token ${BSD_TOKEN}` } });
+    if (!resp.ok) throw new Error('Erro na resposta da API');
+    const data = await resp.json();
+    
+    if (data.results && data.results.length > 0) {
+      jogosDoDia = data.results.map(j => ({
+        casa: j.home_team || 'Time da Casa',
+        fora: j.away_team || 'Time de Fora',
+        liga: j.league?.name || 'Liga Desconhecida',
+        hora: formatarHora(j.event_date),
+        status: j.status,
+        dadosBrutos: j,
+        homeScore: j.home_score,
+        awayScore: j.away_score,
+        eventDate: j.event_date
+      }));
+      await calcularTendencias();
+      atualizarListaJogos(filtroAtual);
+      return;
+    }
+    throw new Error('Nenhum jogo');
+  } catch (erro) {
+    jogosDoDia = [];
+    select.innerHTML = '<option value="">Erro ao carregar jogos</option>';
+    statusEl.textContent = '❌ Falha na API. Tente novamente.';
+  }
+}
+
+// ========== CÁLCULO DE TENDÊNCIAS ==========
+async function calcularTendencias() {
+  for (let j of jogosDoDia) {
+    try {
+      const isSelecao = modoAtual === 'selecoes';
+      const statsCasa = obterMedias(j.casa, isSelecao);
+      const statsFora = obterMedias(j.fora, isSelecao);
+      const fatoresLigaJogo = isSelecao ? null : obterFatoresLiga(j.liga);
+      const ajustesAvancados = {};
+      ajustesAvancados.importancia = obterPesoImportancia(j.liga);
+      ajustesAvancados.formaAcrescida = obterPesoFormaAcrescida(statsCasa.forma) + obterPesoFormaAcrescida(statsFora.forma);
+      const probs = calcularProbabilidades(
+        statsCasa.marcados, statsFora.marcados, statsCasa.sofridos, statsFora.sofridos,
+        { formaCasa: statsCasa.forma, formaFora: statsFora.forma, posseCasa: statsCasa.posse, posseFora: statsFora.posse },
+        fatoresLigaJogo,
+        statsCasa.xgFor, statsFora.xgFor, statsCasa.xgAgainst, statsFora.xgAgainst,
+        ajustesAvancados, isSelecao
+      );
+      j._probs = probs;
+    } catch (e) {
+      j._probs = null;
+    }
+  }
+}
+
+function obterLimiaresTendencia(liga) {
+  const fatores = obterFatoresLiga(liga);
+  return {
+    over: fatores.over25 > 0.55 ? 68 : (fatores.over25 > 0.48 ? 62 : 56),
+    btts: fatores.btts > 0.55 ? 60 : (fatores.btts > 0.48 ? 55 : 50),
+    corners: fatores.corners > 10 ? 68 : (fatores.corners > 9.2 ? 62 : 56)
+  };
+}
+
+function atualizarListaJogos(filtro = 'todos') {
+  const select = document.getElementById('jogoSelect');
+  const statusEl = document.getElementById('statusAPI');
+  select.innerHTML = '<option value="">Escolhe uma partida...</option>';
+  
+  let visiveis = 0;
+  
+  jogosDoDia.forEach((j, i) => {
+    const estadoClass = obterEstadoLegivel(j.status);
+    let isLive = estadoClass === 'AO_VIVO';
+    let isFinished = estadoClass === 'TERMINADO';
+    let isFuture = estadoClass === 'FUTURO';
+
+    let resultado = '';
+    if ((isLive || isFinished) && j.homeScore != null && j.awayScore != null) {
+      resultado = `(${j.homeScore}-${j.awayScore}) `;
+    }
+
+    let mostrar = true;
+    if (filtro === 'futuros') mostrar = isFuture;
+    else if (filtro === 'aovivo') mostrar = isLive;
+    else if (filtro === 'terminados') mostrar = isFinished;
+
+    if (mostrar) {
+      visiveis++;
+      let estadoFinal = isLive ? `🔴 AO VIVO ${resultado}` : (isFinished ? `✅ ${resultado}Terminado` : `🕒 ${j.hora}`);
+      select.innerHTML += `<option value="${i}">${j.casa} vs ${j.fora} — ${estadoFinal} (${j.liga})</option>`;
+    }
+  });
+  
+  statusEl.textContent = `✅ ${visiveis} jogos carregados`;
+}
+
+function filtrarJogos(filtro) {
+  filtroAtual = filtro;
+  document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('active'));
+  document.querySelector(`.filtro-btn[data-filtro="${filtro}"]`)?.classList.add('active');
+  atualizarListaJogos(filtro);
+}
+
+function selecionarJogo() {
+  const idx = document.getElementById('jogoSelect').value;
+  jogoSelecionado = idx !== "" ? jogosDoDia[parseInt(idx)] : null;
+  const painel = document.getElementById('painelAnalise');
+  if (jogoSelecionado) {
+    painel.style.display = 'block';
+    document.getElementById('nomeJogoAnalise').textContent = `${jogoSelecionado.casa} vs ${jogoSelecionado.fora} (${jogoSelecionado.liga})`;
+    document.getElementById('resultadosAnalise').innerHTML = '';
+    document.getElementById('melhorMercado').innerHTML = '';
+    document.getElementById('maiorProbabilidade').innerHTML = '';
+    document.getElementById('btnAdicionarBilhete').style.display = 'none';
+    document.getElementById('fonteDados').innerHTML = '';
+    document.getElementById('cansaçoInfo').innerHTML = '';
+    document.getElementById('notaFiabilidade').textContent = modoAtual === 'selecoes' ? '⚠️ Fiabilidade reduzida em jogos de seleções' : '';
+    
+    const fatores = obterFatoresLiga(jogoSelecionado.liga);
+    document.getElementById('contextoLiga').textContent = `📊 ${jogoSelecionado.liga}: ${(fatores.over25*100).toFixed(0)}% Over 2.5, ${(fatores.btts*100).toFixed(0)}% BTTS, ${fatores.corners} Cantos/jogo`;
+    
+    if (jogoSelecionado._cansaço) {
+      document.getElementById('cansaçoInfo').innerHTML = `<span class="cansaço-badge">😴 Alerta de cansaço: ${jogoSelecionado._cansaço.descricao}</span>`;
+    }
+    
+    obterAjusteH2H(jogoSelecionado.casa, jogoSelecionado.fora).then(dados => {
+      if (dados && dados.resumo) {
+        document.getElementById('h2hInfo').textContent = dados.resumo;
+      } else {
+        document.getElementById('h2hInfo').innerHTML = '<span class="h2h-simulado">Sem dados de confronto direto</span>';
+      }
+    });
+    
+    atualizarBarraTendencias();
+  } else {
+    painel.style.display = 'none';
+  }
+}
+
+function atualizarBarraTendencias() {
+  const barra = document.getElementById('tendenciasBar');
+  if (!jogoSelecionado || !jogoSelecionado._probs) { barra.innerHTML = ''; return; }
+  const p = jogoSelecionado._probs;
+  const lim = obterLimiaresTendencia(jogoSelecionado.liga);
+  let h = '';
+  if (p.over >= lim.over) h += '<span class="trend-badge trend-over">🔥 Over ' + p.over + '%</span>';
+  if (p.bttsYes >= lim.btts) h += '<span class="trend-badge trend-btts">⚽ BTTS ' + p.bttsYes + '%</span>';
+  if (p.cornersOver75 >= lim.corners) h += '<span class="trend-badge trend-corners">🏳️ C75 ' + p.cornersOver75 + '%</span>';
+  if (p.cornersOver95 >= lim.corners) h += '<span class="trend-badge trend-corners">🏳️ C95 ' + p.cornersOver95 + '%</span>';
+  if (p.over15 >= 85) h += '<span class="trend-badge" style="background:rgba(0,255,136,0.2);color:#00ff88;">🛡️ Seguro</span>';
+  barra.innerHTML = h || '<span style="color:#666;">Sem tendências fortes</span>';
+}
+
+// ========== FATORES DE LIGA (31 LIGAS) ==========
+const fatoresLiga = {
+  "Premier League": { over25: 0.52, btts: 0.51, corners: 9.9, vantagemCasa: 0.35, mediaGolosCasa: 1.55, mediaGolosFora: 1.20 },
+  "Bundesliga": { over25: 0.58, btts: 0.61, corners: 9.5, vantagemCasa: 0.32, mediaGolosCasa: 1.65, mediaGolosFora: 1.30 },
+  "La Liga": { over25: 0.45, btts: 0.48, corners: 9.2, vantagemCasa: 0.38, mediaGolosCasa: 1.50, mediaGolosFora: 1.10 },
+  "Serie A": { over25: 0.49, btts: 0.52, corners: 9.4, vantagemCasa: 0.36, mediaGolosCasa: 1.45, mediaGolosFora: 1.15 },
+  "Ligue 1": { over25: 0.50, btts: 0.50, corners: 9.1, vantagemCasa: 0.33, mediaGolosCasa: 1.50, mediaGolosFora: 1.20 },
+  "Eredivisie": { over25: 0.60, btts: 0.63, corners: 10.2, vantagemCasa: 0.30, mediaGolosCasa: 1.70, mediaGolosFora: 1.30 },
+  "Primeira Liga": { over25: 0.48, btts: 0.47, corners: 9.6, vantagemCasa: 0.37, mediaGolosCasa: 1.40, mediaGolosFora: 1.10 },
+  "Brasileirão": { over25: 0.43, btts: 0.46, corners: 9.8, vantagemCasa: 0.40, mediaGolosCasa: 1.30, mediaGolosFora: 1.00 },
+  "J1 League": { over25: 0.51, btts: 0.53, corners: 9.0, vantagemCasa: 0.28, mediaGolosCasa: 1.40, mediaGolosFora: 1.10 },
+  "K League 1": { over25: 0.47, btts: 0.49, corners: 8.8, vantagemCasa: 0.30, mediaGolosCasa: 1.35, mediaGolosFora: 1.05 },
+  "Chinese Super League": { over25: 0.55, btts: 0.54, corners: 10.9, vantagemCasa: 0.32, mediaGolosCasa: 1.60, mediaGolosFora: 1.25 },
+  "Saudi Pro League": { over25: 0.53, btts: 0.52, corners: 9.3, vantagemCasa: 0.34, mediaGolosCasa: 1.55, mediaGolosFora: 1.20 },
+  "Copa Sudamericana": { over25: 0.44, btts: 0.45, corners: 9.0, vantagemCasa: 0.36, mediaGolosCasa: 1.30, mediaGolosFora: 1.00 },
+  "Copa Libertadores": { over25: 0.46, btts: 0.48, corners: 9.4, vantagemCasa: 0.38, mediaGolosCasa: 1.35, mediaGolosFora: 1.05 },
+  "Parva Liga": { over25: 0.42, btts: 0.44, corners: 8.5, vantagemCasa: 0.36, mediaGolosCasa: 1.20, mediaGolosFora: 0.95 },
+  "Liga I": { over25: 0.43, btts: 0.45, corners: 9.0, vantagemCasa: 0.35, mediaGolosCasa: 1.25, mediaGolosFora: 1.00 },
+  "Czech Liga": { over25: 0.46, btts: 0.47, corners: 9.2, vantagemCasa: 0.34, mediaGolosCasa: 1.35, mediaGolosFora: 1.10 },
+  "Super League": { over25: 0.44, btts: 0.46, corners: 8.8, vantagemCasa: 0.37, mediaGolosCasa: 1.30, mediaGolosFora: 1.00 },
+  "Süper Lig": { over25: 0.48, btts: 0.50, corners: 9.1, vantagemCasa: 0.35, mediaGolosCasa: 1.45, mediaGolosFora: 1.15 },
+  "MLS": { over25: 0.56, btts: 0.55, corners: 9.8, vantagemCasa: 0.33, mediaGolosCasa: 1.60, mediaGolosFora: 1.30 },
+  "Liga MX": { over25: 0.52, btts: 0.51, corners: 9.5, vantagemCasa: 0.34, mediaGolosCasa: 1.50, mediaGolosFora: 1.20 },
+  "Superliga Argentina": { over25: 0.42, btts: 0.44, corners: 9.2, vantagemCasa: 0.39, mediaGolosCasa: 1.25, mediaGolosFora: 0.95 },
+  "Pro League": { over25: 0.53, btts: 0.54, corners: 9.6, vantagemCasa: 0.33, mediaGolosCasa: 1.55, mediaGolosFora: 1.25 },
+  "Premiership": { over25: 0.49, btts: 0.48, corners: 10.1, vantagemCasa: 0.36, mediaGolosCasa: 1.45, mediaGolosFora: 1.10 },
+  "Bundesliga (Áustria)": { over25: 0.54, btts: 0.53, corners: 9.4, vantagemCasa: 0.32, mediaGolosCasa: 1.55, mediaGolosFora: 1.25 },
+  "Super League (Suíça)": { over25: 0.55, btts: 0.58, corners: 9.3, vantagemCasa: 0.31, mediaGolosCasa: 1.60, mediaGolosFora: 1.30 },
+  "Allsvenskan": { over25: 0.51, btts: 0.52, corners: 9.7, vantagemCasa: 0.30, mediaGolosCasa: 1.45, mediaGolosFora: 1.15 },
+  "Eliteserien": { over25: 0.53, btts: 0.54, corners: 10.3, vantagemCasa: 0.29, mediaGolosCasa: 1.55, mediaGolosFora: 1.25 },
+  "Superliga": { over25: 0.50, btts: 0.51, corners: 9.1, vantagemCasa: 0.32, mediaGolosCasa: 1.45, mediaGolosFora: 1.15 },
+  "Ekstraklasa": { over25: 0.47, btts: 0.48, corners: 9.4, vantagemCasa: 0.34, mediaGolosCasa: 1.35, mediaGolosFora: 1.05 },
+  "Prva Liga": { over25: 0.44, btts: 0.43, corners: 8.9, vantagemCasa: 0.37, mediaGolosCasa: 1.25, mediaGolosFora: 0.95 }
+};
+
+function obterFatoresLiga(nomeLiga) {
+  for (const [chave, valores] of Object.entries(fatoresLiga)) {
+    if (nomeLiga && nomeLiga.toLowerCase().includes(chave.toLowerCase())) return valores;
+  }
+  return { over25: 0.50, btts: 0.50, corners: 9.5, vantagemCasa: 0.33, mediaGolosCasa: 1.40, mediaGolosFora: 1.10 };
+}
+
+// ========== DADOS ESTATÍSTICOS ==========
+function obterMedias(nomeEquipa, isSelecao = false) {
+  if (isSelecao) {
+    const baseSelecoes = {
+      "Angola": { marcados: 1.2, sofridos: 0.8, xgFor: 1.1, xgAgainst: 0.8, posse: 46, forma: "DVDVD" },
+      "Marrocos": { marcados: 1.7, sofridos: 0.6, xgFor: 1.6, xgAgainst: 0.6, posse: 52, forma: "VVVDV" },
+      "Senegal": { marcados: 1.5, sofridos: 0.7, xgFor: 1.4, xgAgainst: 0.7, posse: 50, forma: "VVVDV" },
+      "Nigéria": { marcados: 1.6, sofridos: 0.8, xgFor: 1.5, xgAgainst: 0.8, posse: 51, forma: "VDVVV" },
+      "Camarões": { marcados: 1.4, sofridos: 0.9, xgFor: 1.3, xgAgainst: 0.9, posse: 49, forma: "DVDVD" },
+      "Costa do Marfim": { marcados: 1.5, sofridos: 0.8, xgFor: 1.4, xgAgainst: 0.8, posse: 50, forma: "VVVDV" },
+      "Gana": { marcados: 1.3, sofridos: 0.9, xgFor: 1.2, xgAgainst: 0.9, posse: 48, forma: "DVDVD" },
+      "Egito": { marcados: 1.4, sofridos: 0.7, xgFor: 1.3, xgAgainst: 0.7, posse: 51, forma: "VDVVV" },
+      "Argélia": { marcados: 1.5, sofridos: 0.8, xgFor: 1.4, xgAgainst: 0.8, posse: 50, forma: "VVVDV" },
+      "Tunísia": { marcados: 1.2, sofridos: 0.7, xgFor: 1.1, xgAgainst: 0.7, posse: 48, forma: "DVDVD" },
+      "África do Sul": { marcados: 1.2, sofridos: 0.8, xgFor: 1.1, xgAgainst: 0.8, posse: 47, forma: "DVDVD" },
+      "RD Congo": { marcados: 1.3, sofridos: 0.9, xgFor: 1.2, xgAgainst: 0.9, posse: 47, forma: "DVDVD" },
+      "Mali": { marcados: 1.4, sofridos: 0.7, xgFor: 1.3, xgAgainst: 0.7, posse: 49, forma: "VDVDV" },
+      "Burkina Faso": { marcados: 1.2, sofridos: 0.8, xgFor: 1.1, xgAgainst: 0.8, posse: 46, forma: "DVDVD" },
+      "Guiné": { marcados: 1.3, sofridos: 0.9, xgFor: 1.2, xgAgainst: 0.9, posse: 47, forma: "DVDVD" },
+      "Gabão": { marcados: 1.1, sofridos: 1.0, xgFor: 1.0, xgAgainst: 1.0, posse: 45, forma: "DDDVD" },
+      "Portugal": { marcados: 2.0, sofridos: 0.6, xgFor: 1.9, xgAgainst: 0.6, posse: 56, forma: "VVVVD" },
+      "França": { marcados: 1.9, sofridos: 0.7, xgFor: 1.8, xgAgainst: 0.7, posse: 55, forma: "VVVDV" },
+      "Espanha": { marcados: 1.8, sofridos: 0.6, xgFor: 1.7, xgAgainst: 0.6, posse: 58, forma: "VVVVD" },
+      "Inglaterra": { marcados: 1.8, sofridos: 0.7, xgFor: 1.7, xgAgainst: 0.7, posse: 54, forma: "VVVDV" },
+      "Alemanha": { marcados: 2.0, sofridos: 0.8, xgFor: 1.9, xgAgainst: 0.8, posse: 57, forma: "VVVVD" },
+      "Itália": { marcados: 1.5, sofridos: 0.6, xgFor: 1.4, xgAgainst: 0.6, posse: 53, forma: "VDVVV" },
+      "Holanda": { marcados: 1.7, sofridos: 0.8, xgFor: 1.6, xgAgainst: 0.8, posse: 55, forma: "VVVDV" },
+      "Bélgica": { marcados: 1.6, sofridos: 0.7, xgFor: 1.5, xgAgainst: 0.7, posse: 54, forma: "VDVVV" },
+      "Brasil": { marcados: 1.8, sofridos: 0.6, xgFor: 1.7, xgAgainst: 0.6, posse: 55, forma: "VVVVD" },
+      "Argentina": { marcados: 1.7, sofridos: 0.5, xgFor: 1.6, xgAgainst: 0.5, posse: 54, forma: "VVVVV" },
+      "Uruguai": { marcados: 1.5, sofridos: 0.6, xgFor: 1.4, xgAgainst: 0.6, posse: 50, forma: "VDVVV" },
+      "Colômbia": { marcados: 1.4, sofridos: 0.7, xgFor: 1.3, xgAgainst: 0.7, posse: 51, forma: "VVVDV" },
+      "Chile": { marcados: 1.3, sofridos: 0.9, xgFor: 1.2, xgAgainst: 0.9, posse: 49, forma: "DVDVD" },
+      "Paraguai": { marcados: 1.2, sofridos: 0.9, xgFor: 1.1, xgAgainst: 0.9, posse: 47, forma: "DVDVD" },
+      "Equador": { marcados: 1.5, sofridos: 0.7, xgFor: 1.4, xgAgainst: 0.7, posse: 50, forma: "VDVVV" },
+      "Peru": { marcados: 1.2, sofridos: 1.0, xgFor: 1.1, xgAgainst: 1.0, posse: 47, forma: "DVDVD" }
+    };
+    return baseSelecoes[nomeEquipa] || { marcados: 1.3, sofridos: 0.9, xgFor: 1.2, xgAgainst: 0.9, posse: 49, forma: "---" };
+  }
+  
+  if (jogoSelecionado && jogoSelecionado.liga) {
+    const fatores = obterFatoresLiga(jogoSelecionado.liga);
+    const isCasa = (jogoSelecionado.casa === nomeEquipa);
+    return {
+      marcados: isCasa ? (fatores.mediaGolosCasa || 1.4) : (fatores.mediaGolosFora || 1.1),
+      sofridos: isCasa ? (fatores.mediaGolosFora || 1.1) : (fatores.mediaGolosCasa || 1.4),
+      xgFor: isCasa ? (fatores.mediaGolosCasa * 0.95 || 1.33) : (fatores.mediaGolosFora * 0.95 || 1.05),
+      xgAgainst: isCasa ? (fatores.mediaGolosFora * 0.95 || 1.05) : (fatores.mediaGolosCasa * 0.95 || 1.33),
+      posse: 50,
+      forma: "-----"
+    };
+  }
+  
+  return { marcados: 1.4, sofridos: 1.1, xgFor: 1.3, xgAgainst: 1.1, posse: 49, forma: "-----" };
+}
+
+// ========== FATORES AVANÇADOS ==========
+function obterPesoImportancia(nomeCompeticao) {
+  if (!nomeCompeticao) return 0;
+  const texto = nomeCompeticao.toLowerCase();
+  if (texto.includes('playoff') || texto.includes('play-off')) return 0.25;
+  if (texto.includes('final')) return 0.20;
+  if (texto.includes('relegation') || texto.includes('promotion')) return 0.15;
+  if (texto.includes('cup') || texto.includes('taça') || texto.includes('copa')) return 0.10;
+  if (texto.includes('eliminatórias') || texto.includes('qualification')) return 0.12;
+  if (texto.includes('liga das nações')) return 0.10;
+  return 0;
+}
+
+function obterPesoFormaAcrescida(forma) {
+  if (!forma || forma.length < 5) return 0;
+  const apenasV = (forma.match(/V/g) || []).length;
+  const apenasD = (forma.match(/D/g) || []).length;
+  if (apenasV === forma.length) return 0.20;
+  if (apenasD === forma.length) return -0.15;
+  if (apenasV >= 5) return 0.15;
+  if (apenasD >= 5) return -0.10;
+  return 0;
+}
+
+async function obterAjusteH2H(equipaCasa, equipaFora) {
+  if (modoAtual === 'selecoes') return null;
+  try {
+    let url = `${BSD_BASE_URL}/h2h/?team1=${encodeURIComponent(equipaCasa)}&team2=${encodeURIComponent(equipaFora)}&limit=3`;
+    let resp = await fetch(url, { headers: { 'Authorization': `Token ${BSD_TOKEN}` } });
+    if (!resp.ok) throw new Error('Primeira tentativa falhou');
+    let data = await resp.json();
+    if (data.results && data.results.length > 0) {
+      return processarH2H(data.results);
+    }
+    url = `${BSD_BASE_URL}/h2h/?home_team=${encodeURIComponent(equipaCasa)}&away_team=${encodeURIComponent(equipaFora)}&limit=3`;
+    resp = await fetch(url, { headers: { 'Authorization': `Token ${BSD_TOKEN}` } });
+    if (!resp.ok) throw new Error('Segunda tentativa falhou');
+    data = await resp.json();
+    if (data.results && data.results.length > 0) {
+      return processarH2H(data.results);
+    }
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function processarH2H(results) {
+  let bttsCount = 0;
+  let over25Count = 0;
+  results.forEach(j => {
+    const home = parseInt(j.home_score) || 0;
+    const away = parseInt(j.away_score) || 0;
+    if (home > 0 && away > 0) bttsCount++;
+    if ((home + away) > 2.5) over25Count++;
+  });
+  const total = results.length;
+  let ajuste = 0;
+  if (bttsCount === total) ajuste += 0.10;
+  else if (bttsCount >= total - 1) ajuste += 0.05;
+  if (over25Count === total) ajuste += 0.08;
+  else if (over25Count >= total - 1) ajuste += 0.04;
+  return { ajuste, resumo: `Últimos ${total} jogos: ${over25Count}x Over 2.5, ${bttsCount}x BTTS Sim` };
+}
+
+// ========== MODELO POISSON PRO MAX ==========
+function poisson(l, k) { return Math.pow(l,k)*Math.exp(-l)/factorial(k); }
+function factorial(n) { return n<=1 ? 1 : n*factorial(n-1); }
+
+function calcularProbabilidades(
+  marcadosCasa, marcadosFora, sofridosCasa, sofridosFora,
+  fatores = {}, fatoresLiga = null,
+  xgForCasa = null, xgForFora = null, xgAgainstCasa = null, xgAgainstFora = null,
+  ajustesAvancados = {}, isSelecao = false
+) {
+  let baseCasa = (xgForCasa != null && !isSelecao) ? xgForCasa : marcadosCasa;
+  let baseFora = (xgForFora != null && !isSelecao) ? xgForFora : marcadosFora;
+  
+  let lambda = baseCasa + baseFora;
+
+  const vantagemCasa = fatoresLiga ? (fatoresLiga.vantagemCasa || 0.33) : 0.33;
+  lambda += vantagemCasa * 0.15;
+
+  const pesoForma = isSelecao ? 0.06 : 0.1;
+  if (fatores.formaCasa) {
+    const vitoriasCasa = (fatores.formaCasa.match(/V/g) || []).length;
+    lambda += vitoriasCasa * pesoForma;
+  }
+  if (fatores.formaFora) {
+    const vitoriasFora = (fatores.formaFora.match(/V/g) || []).length;
+    lambda += vitoriasFora * pesoForma * 0.8;
+  }
+  
+  if (fatores.posseCasa && fatores.posseFora) {
+    const diferencaPosse = (fatores.posseCasa - fatores.posseFora) / 100;
+    lambda += diferencaPosse * (isSelecao ? 0.2 : 0.4);
+  }
+  
+  if (!isSelecao && fatoresLiga && fatoresLiga.over25) {
+    const ajusteLiga = (fatoresLiga.over25 - 0.50) * 0.5;
+    lambda += ajusteLiga;
+  }
+
+  if (ajustesAvancados.importancia) lambda += ajustesAvancados.importancia;
+  if (ajustesAvancados.formaAcrescida) lambda += ajustesAvancados.formaAcrescida;
+  if (ajustesAvancados.h2h) lambda += ajustesAvancados.h2h;
+  if (ajustesAvancados.cansaço) lambda += ajustesAvancados.cansaço;
+  
+  lambda = Math.max(0.5, Math.min(lambda, 6));
+  
+  let under = 0;
+  for(let k=0; k<=2; k++) under += poisson(lambda, k);
+  
+  let under15 = 0;
+  for(let k=0; k<=1; k++) under15 += poisson(lambda, k);
+  
+  let probBtts = (1-poisson(baseCasa,0)) * (1-poisson(baseFora,0));
+  const fragilidadeCasa = sofridosCasa > 1.3 ? 0.05 : (sofridosCasa > 0.9 ? 0.02 : 0);
+  const fragilidadeFora = sofridosFora > 1.3 ? 0.05 : (sofridosFora > 0.9 ? 0.02 : 0);
+  probBtts += fragilidadeCasa + fragilidadeFora;
+  
+  if (!isSelecao && fatoresLiga && fatoresLiga.btts) {
+    const ajusteBtts = (fatoresLiga.btts - 0.50) * 0.3;
+    probBtts = Math.max(0.05, Math.min(0.95, probBtts + ajusteBtts));
+  }
+  
+  let mediaCantos = 9.5 + (lambda-2.5)*0.8;
+  if (!isSelecao && fatoresLiga && fatoresLiga.corners) {
+    mediaCantos = mediaCantos * 0.6 + fatoresLiga.corners * 0.4;
+  }
+  
+  let cornersUnder75 = 0;
+  for(let k=0; k<=7; k++) cornersUnder75 += poisson(mediaCantos, k);
+  
+  let cornersUnder95 = 0;
+  for(let k=0; k<=9; k++) cornersUnder95 += poisson(mediaCantos, k);
+  
+  return {
+    over: Math.round((1-under)*1000)/10,
+    under: Math.round(under*1000)/10,
+    over15: Math.round((1-under15)*1000)/10,
+    lambda: Math.round(lambda*100)/100,
+    bttsYes: Math.round(probBtts*1000)/10,
+    bttsNo: Math.round((1-probBtts)*1000)/10,
+    cornersTotal: Math.round(mediaCantos*10)/10,
+    cornersOver75: Math.round((1-cornersUnder75)*1000)/10,
+    cornersOver95: Math.round((1-cornersUnder95)*1000)/10,
+    fatoresDetalhe: {
+      formaCasa: fatores.formaCasa ? `Forma casa: +${((fatores.formaCasa.match(/V/g)||[]).length * pesoForma).toFixed(2)}` : '',
+      formaFora: fatores.formaFora ? `Forma fora: +${((fatores.formaFora.match(/V/g)||[]).length * pesoForma * 0.8).toFixed(2)}` : '',
+      posse: (fatores.posseCasa && fatores.posseFora) ? `Posse: +${((fatores.posseCasa - fatores.posseFora)/100 * (isSelecao?0.2:0.4)).toFixed(2)}` : '',
+      liga: (!isSelecao && fatoresLiga) ? `Liga: +${((fatoresLiga.over25-0.50)*0.5).toFixed(2)}` : '',
+      vantagemCasa: `Casa: +${(vantagemCasa*0.15).toFixed(2)}`,
+      importancia: ajustesAvancados.importancia ? `Importância: +${ajustesAvancados.importancia.toFixed(2)}` : '',
+      formaExtra: ajustesAvancados.formaAcrescida ? `Forma extra: +${ajustesAvancados.formaAcrescida.toFixed(2)}` : '',
+      h2h: ajustesAvancados.h2h ? `H2H: +${ajustesAvancados.h2h.toFixed(2)}` : '',
+      cansaço: ajustesAvancados.cansaço ? `Cansaço: ${ajustesAvancados.cansaço.toFixed(2)}` : ''
+    }
+  };
+}
+
+// ========== CACHE E CONTROLO THE ODDS API ==========
+function obterMesAtual() { const n=new Date(); return `${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}`; }
+function obterContadorPedidos() {
+  const c = JSON.parse(localStorage.getItem('contador_api') || '{}');
+  const mes = obterMesAtual();
+  if (!c[mes]) c[mes] = 0;
+  return c;
+}
+function incrementarContador() {
+  const c = obterContadorPedidos();
+  c[obterMesAtual()]++;
+  localStorage.setItem('contador_api', JSON.stringify(c));
+  atualizarIndicadorOddsAPI();
+}
+function podeFazerPedido() { return obterContadorPedidos()[obterMesAtual()] < MAX_PEDIDOS_MES; }
+function pedidosRestantes() { return Math.max(0, MAX_PEDIDOS_MES - obterContadorPedidos()[obterMesAtual()]); }
+function cacheOdds(chave, dados) {
+  const cache = JSON.parse(localStorage.getItem(CHAVE_CACHE) || '{}');
+  cache[chave] = { dados, timestamp: Date.now() };
+  localStorage.setItem(CHAVE_CACHE, JSON.stringify(cache));
+}
+function obterOddsCache(chave) {
+  const cache = JSON.parse(localStorage.getItem(CHAVE_CACHE) || '{}');
+  if (cache[chave] && (Date.now() - cache[chave].timestamp) < 3 * 3600 * 1000) return cache[chave].dados;
+  return null;
+}
+function atualizarIndicadorOddsAPI() {
+  document.getElementById('statusOddsAPI').textContent = `📡 Pedidos API Odds restantes: ${pedidosRestantes()}/${MAX_PEDIDOS_MES}`;
+}
+
+// MAPA DE LIGAS EXPANDIDO (COBRE A MAIORIA DAS LIGAS DA THE ODDS API)
+const MAPA_LIGAS = {
+  'premier league': 'soccer_epl',
+  'la liga': 'soccer_spain_la_liga',
+  'serie a': 'soccer_italy_serie_a',
+  'bundesliga': 'soccer_germany_bundesliga',
+  'ligue 1': 'soccer_france_ligue_one',
+  'primeira liga': 'soccer_portugal_primeira_liga',
+  'eredivisie': 'soccer_netherlands_eredivisie',
+  'brasileirão': 'soccer_brazil_campeonato',
+  'mls': 'soccer_usa_mls',
+  'liga mx': 'soccer_mexico_ligamx',
+  'champions league': 'soccer_uefa_champs_league',
+  'europa league': 'soccer_uefa_europa_league',
+  'libertadores': 'soccer_conmebol_copa_libertadores',
+  'sul-americana': 'soccer_conmebol_copa_sudamericana',
+  'copa américa': 'soccer_conmebol_copa_america',
+  'mundial': 'soccer_fifa_world_cup',
+  'can': 'soccer_africa_cup_of_nations',
+  'j1 league': 'soccer_japan_j_league',
+  'chinese super league': 'soccer_china_superleague',
+  'ekstraklasa': 'soccer_poland_ekstraklasa',
+  'championship': 'soccer_efl_champ',
+  'pro league': 'soccer_belgium_first_div',
+  'botola pro': 'soccer_morocco_botola',
+  'allsvenskan': 'soccer_sweden_allsvenskan',
+  'eliteserien': 'soccer_norway_eliteserien',
+  'superliga': 'soccer_denmark_superliga',
+  'süper lig': 'soccer_turkey_super_league',
+  'veikkausliiga': 'soccer_finland_veikkausliiga',
+  'bundesliga (áustria)': 'soccer_austria_bundesliga',
+  'super league (suíça)': 'soccer_switzerland_superleague',
+  'premiership': 'soccer_spl',
+  'czech liga': 'soccer_czech_liga',
+  'liga i': 'soccer_romania_liga_i',
+  'parva liga': 'soccer_bulgaria_parva_liga',
+  'saudi pro league': 'soccer_saudi_arabia_pro_league',
+  'k league 1': 'soccer_korea_kleague1',
+  'superliga argentina': 'soccer_argentina_primera_division'
+};
+
+async function buscarOddsReais(equipaCasa, equipaFora, nomeLiga) {
+  if (!ODDS_API_KEY || ODDS_API_KEY === 'SUA_CHAVE_AQUI') return null;
+  
+  let sportKey = null;
+  const ligaNormalizada = nomeLiga.toLowerCase().trim();
+  for (const [chave, valor] of Object.entries(MAPA_LIGAS)) {
+    if (ligaNormalizada.includes(chave)) {
+      sportKey = valor;
+      break;
+    }
+  }
+  
+  const tentativas = sportKey ? [sportKey] : [];
+  tentativas.push('soccer_epl', 'soccer_spain_la_liga', 'soccer_italy_serie_a', 'soccer_germany_bundesliga', 'soccer_france_ligue_one', 'soccer_portugal_primeira_liga');
+  
+  for (const key of tentativas) {
+    try {
+      const url = `https://api.the-odds-api.com/v4/sports/${key}/odds/?apiKey=${ODDS_API_KEY}&regions=eu&markets=totals,both_teams_to_score`;
+      const resp = await fetch(url);
+      const data = await resp.json();
+      if (!Array.isArray(data)) continue;
+      for (const jogo of data) {
+        if (jogo.home_team.toLowerCase().includes(equipaCasa.toLowerCase()) && jogo.away_team.toLowerCase().includes(equipaFora.toLowerCase())) {
+          const odds = {};
+          for (const bookmaker of jogo.bookmakers) {
+            for (const market of bookmaker.markets) {
+              if (market.key === 'totals' && market.outcomes) {
+                const over25 = market.outcomes.find(o => o.name === 'Over' && o.point === 2.5);
+                if (over25) odds.over25 = over25.price;
+              }
+              if (market.key === 'both_teams_to_score') {
+                const bttsYes = market.outcomes.find(o => o.name === 'Yes');
+                if (bttsYes) odds.bttsYes = bttsYes.price;
+              }
+            }
+          }
+          if (odds.over25 || odds.bttsYes) return odds;
+        }
+      }
+    } catch (e) { /* continua */ }
+  }
+  return null;
+}
+
+async function buscarOddsComControlo(equipaCasa, equipaFora, nomeLiga) {
+  const chave = `${equipaCasa.toLowerCase()}_${equipaFora.toLowerCase()}`;
+  const cached = obterOddsCache(chave);
+  if (cached) {
+    oddsVieramDaCache = true;
+    document.getElementById('cacheNoteOver').textContent = '📦 cache';
+    document.getElementById('cacheNoteBTTS').textContent = '📦 cache';
+    return cached;
+  }
+  oddsVieramDaCache = false;
+  document.getElementById('cacheNoteOver').textContent = '';
+  document.getElementById('cacheNoteBTTS').textContent = '';
+  if (!podeFazerPedido()) {
+    document.getElementById('statusOddsAPI').textContent = '⚠️ Limite de pedidos API Odds atingido para este mês.';
+    return null;
+  }
+  const odds = await buscarOddsReais(equipaCasa, equipaFora, nomeLiga);
+  if (odds) {
+    cacheOdds(chave, odds);
+    incrementarContador();
+  } else {
+    document.getElementById('statusOddsAPI').textContent = '⚠️ Não foi possível obter odds. Pode inseri-las manualmente.';
+  }
+  return odds;
+}
+
+// ========== ANÁLISE INDIVIDUAL ==========
+async function analisar() {
+  if (!jogoSelecionado) return;
+  const btn = document.getElementById('btnAnalisar');
+  const spinner = document.getElementById('spinnerAnalisar');
+  const btnText = document.getElementById('btnTextAnalisar');
+  
+  btn.disabled = true;
+  spinner.style.display = 'inline-block';
+  btnText.textContent = 'Analisando...';
+
+  ultimoJogoDados = jogoSelecionado.dadosBrutos || null;
+  const isSelecao = modoAtual === 'selecoes';
+
+  let statsCasa = obterMedias(jogoSelecionado.casa, isSelecao);
+  let statsFora = obterMedias(jogoSelecionado.fora, isSelecao);
+  const fatoresLigaJogo = isSelecao ? null : obterFatoresLiga(jogoSelecionado.liga);
+  
+  let fonteCasa = 'Fallback (Liga)';
+  let fonteFora = 'Fallback (Liga)';
+
+  const dadosH2H = await obterAjusteH2H(jogoSelecionado.casa, jogoSelecionado.fora);
+  const ajustesAvancados = {};
+  ajustesAvancados.importancia = obterPesoImportancia(jogoSelecionado.liga);
+  ajustesAvancados.formaAcrescida = obterPesoFormaAcrescida(statsCasa.forma) + obterPesoFormaAcrescida(statsFora.forma);
+  if (dadosH2H && dadosH2H.ajuste) {
+    ajustesAvancados.h2h = dadosH2H.ajuste;
+    document.getElementById('h2hInfo').textContent = dadosH2H.resumo || '';
+  } else {
+    document.getElementById('h2hInfo').innerHTML = '<span class="h2h-simulado">Sem dados de confronto direto</span>';
+  }
+
+  if (!isSelecao) {
+    try {
+      const [respCasa, respFora] = await Promise.all([
+        fetch(`${BSD_BASE_URL}/teams/?name=${encodeURIComponent(jogoSelecionado.casa)}&limit=1`, { headers: { 'Authorization': `Token ${BSD_TOKEN}` } }),
+        fetch(`${BSD_BASE_URL}/teams/?name=${encodeURIComponent(jogoSelecionado.fora)}&limit=1`, { headers: { 'Authorization': `Token ${BSD_TOKEN}` } })
+      ]);
+      const dataCasa = await respCasa.json();
+      const dataFora = await respFora.json();
+      
+      if (dataCasa.results && dataCasa.results.length > 0) {
+        const t = dataCasa.results[0];
+        statsCasa = {
+          marcados: parseFloat((t.goals_for_home_avg || t.goals_for_avg || statsCasa.marcados)),
+          sofridos: parseFloat((t.goals_against_home_avg || t.goals_against_avg || statsCasa.sofridos)),
+          xgFor: parseFloat((t.xg_for_home_avg || t.xg_for_avg || statsCasa.xgFor)),
+          xgAgainst: parseFloat((t.xg_against_home_avg || t.xg_against_avg || statsCasa.xgAgainst)),
+          posse: parseFloat((t.possession_avg || statsCasa.posse)),
+          forma: t.form || statsCasa.forma
+        };
+        fonteCasa = 'API BSD (Dados Reais)';
+      }
+      if (dataFora.results && dataFora.results.length > 0) {
+        const t = dataFora.results[0];
+        statsFora = {
+          marcados: parseFloat((t.goals_for_away_avg || t.goals_for_avg || statsFora.marcados)),
+          sofridos: parseFloat((t.goals_against_away_avg || t.goals_against_avg || statsFora.sofridos)),
+          xgFor: parseFloat((t.xg_for_away_avg || t.xg_for_avg || statsFora.xgFor)),
+          xgAgainst: parseFloat((t.xg_against_away_avg || t.xg_against_avg || statsFora.xgAgainst)),
+          posse: parseFloat((t.possession_avg || statsFora.posse)),
+          forma: t.form || statsFora.forma
+        };
+        fonteFora = 'API BSD (Dados Reais)';
+      }
+    } catch(e) {}
+  }
+
+  const fatores = {
+    formaCasa: statsCasa.forma,
+    formaFora: statsFora.forma,
+    posseCasa: statsCasa.posse,
+    posseFora: statsFora.posse
+  };
+
+  const probs = calcularProbabilidades(
+    statsCasa.marcados, statsFora.marcados, statsCasa.sofridos, statsFora.sofridos,
+    fatores, fatoresLigaJogo,
+    statsCasa.xgFor, statsFora.xgFor, statsCasa.xgAgainst, statsFora.xgAgainst,
+    ajustesAvancados, isSelecao
+  );
+  ultimaAnalise = probs;
+
+  // Atualizar a barra de tendências com os valores mais precisos da análise
+  if (jogoSelecionado) {
+    jogoSelecionado._probs = probs;
+    atualizarBarraTendencias();
+  }
+
+  document.getElementById('fonteDados').innerHTML = `📊 Fonte: ${fonteCasa} (casa) | ${fonteFora} (fora)`;
+
+  // Buscar odds automáticas
+  const oddsReais = await buscarOddsComControlo(jogoSelecionado.casa, jogoSelecionado.fora, jogoSelecionado.liga);
+  if (oddsReais) {
+    if (oddsReais.over25) document.getElementById('oddOver').value = oddsReais.over25;
+    if (oddsReais.bttsYes) document.getElementById('oddBTTSsim').value = oddsReais.bttsYes;
+  }
+
+  const oddOver = parseFloat(document.getElementById('oddOver').value) || 0;
+  const oddUnder = parseFloat(document.getElementById('oddUnder').value) || 0;
+  const oddBTTSsim = parseFloat(document.getElementById('oddBTTSsim').value) || 0;
+  const oddBTTSnao = parseFloat(document.getElementById('oddBTTSnao').value) || 0;
+  const oddOver15 = parseFloat(document.getElementById('oddOver15').value) || 0;
+  const oddCantos75 = parseFloat(document.getElementById('oddCantos75').value) || 0;
+  const oddCantos95 = parseFloat(document.getElementById('oddCantos95').value) || 0;
+
+  const todosMercados = [
+    { nome: 'Over 2.5', prob: probs.over, oddJusta: (100 / probs.over).toFixed(2), oddCasa: oddOver, detalhe: probs.fatoresDetalhe },
+    { nome: 'Under 2.5', prob: probs.under, oddJusta: (100 / probs.under).toFixed(2), oddCasa: oddUnder, detalhe: probs.fatoresDetalhe },
+    { nome: 'BTTS Sim', prob: probs.bttsYes, oddJusta: (100 / probs.bttsYes).toFixed(2), oddCasa: oddBTTSsim, detalhe: probs.fatoresDetalhe },
+    { nome: 'BTTS Não', prob: probs.bttsNo, oddJusta: (100 / probs.bttsNo).toFixed(2), oddCasa: oddBTTSnao, detalhe: probs.fatoresDetalhe },
+    { nome: 'Over 1.5', prob: probs.over15, oddJusta: (100 / probs.over15).toFixed(2), oddCasa: oddOver15, detalhe: probs.fatoresDetalhe },
+    { nome: 'Esc. Over 7.5', prob: probs.cornersOver75, oddJusta: (100 / probs.cornersOver75).toFixed(2), oddCasa: oddCantos75, detalhe: probs.fatoresDetalhe },
+    { nome: 'Esc. Over 9.5', prob: probs.cornersOver95, oddJusta: (100 / probs.cornersOver95).toFixed(2), oddCasa: oddCantos95, detalhe: probs.fatoresDetalhe }
+  ].filter(m => m.oddCasa > 0);
+
+  ultimosMercados = todosMercados;
+
+  let html = '';
+  let melhorMercado = null;
+  let melhorValor = -999;
+  let mercadoMaiorProb = todosMercados.length > 0 ? todosMercados[0] : null;
+
+  todosMercados.forEach((m, i) => {
+    const diff = m.oddCasa - parseFloat(m.oddJusta);
+    const valor = diff >= 0.01;
+    const decisao = valor ? '<span class="resultado-decisao decisao-apostar">✅ APOSTAR</span>' : '<span class="resultado-decisao decisao-nao-apostar">⚠️ NÃO APOSTAR</span>';
+    
+    let estrelas = '';
+    if (diff >= 0.30) estrelas = '⭐⭐⭐⭐⭐';
+    else if (diff >= 0.20) estrelas = '⭐⭐⭐⭐';
+    else if (diff >= 0.12) estrelas = '⭐⭐⭐';
+    else if (diff >= 0.06) estrelas = '⭐⭐';
+    else if (diff >= 0.01) estrelas = '⭐';
+    else estrelas = '';
+
+    html += `<div class="resultado-item">
+      <input type="checkbox" class="resultado-checkbox" id="mercado_${i}" value="${i}">
+      <span class="resultado-mercado">${m.nome} <span class="estrelas">${estrelas}</span></span>
+      <span class="resultado-odds">App: ${m.oddJusta} | Casa: ${m.oddCasa.toFixed(2)}</span>
+      ${decisao}
+      <div class="fatores-detalhe">${Object.values(m.detalhe).filter(Boolean).join(' | ')}</div>
+    </div>`;
+    
+    if (diff > melhorValor) {
+      melhorValor = diff;
+      melhorMercado = m;
+    }
+    
+    if (m.prob > (mercadoMaiorProb?.prob || 0)) {
+      mercadoMaiorProb = m;
+    }
+  });
+
+  document.getElementById('resultadosAnalise').innerHTML = html || '<p style="color:#666;">Nenhum mercado com odds preenchidas.</p>';
+  
+  if (melhorMercado && melhorValor >= 0.01) {
+    document.getElementById('melhorMercado').innerHTML = `<div class="melhor-mercado">🏆 Melhor Mercado (Valor): ${melhorMercado.nome} (Valor +${melhorValor.toFixed(2)})</div>`;
+  } else if (todosMercados.length > 0) {
+    document.getElementById('melhorMercado').innerHTML = '<div class="melhor-mercado">⚠️ Nenhum mercado com valor positivo</div>';
+  } else {
+    document.getElementById('melhorMercado').innerHTML = '';
+  }
+  
+  if (mercadoMaiorProb) {
+    document.getElementById('maiorProbabilidade').innerHTML = `<div class="maior-probabilidade">🎯 Maior Probabilidade: ${mercadoMaiorProb.nome} (${mercadoMaiorProb.prob}%)</div>`;
+  } else {
+    document.getElementById('maiorProbabilidade').innerHTML = '';
+  }
+
+  btn.disabled = false;
+  spinner.style.display = 'none';
+  btnText.textContent = '🔍 ANALISAR';
+  if (todosMercados.length > 0) {
+    document.getElementById('btnAdicionarBilhete').style.display = 'block';
+  }
+  mostrarToast('✅ Análise concluída', 'success');
+}
+
+// ========== BILHETE ==========
+function adicionarSelecionadosBilhete() {
+  if (!ultimaAnalise || !jogoSelecionado) return;
+  const checkboxes = document.querySelectorAll('#resultadosAnalise input[type="checkbox"]:checked');
+  if (!checkboxes.length) return mostrarToast('⚠️ Selecione pelo menos um mercado', 'error');
+  
+  let adicionados = 0;
+  checkboxes.forEach(cb => {
+    const idx = parseInt(cb.value);
+    const mercado = ultimosMercados[idx];
+    if (!mercado) return;
+    
+    const nomeJogo = `${jogoSelecionado.casa} vs ${jogoSelecionado.fora}`;
+    const jaExiste = bilhete.some(item => item.jogo === nomeJogo && item.mercado === mercado.nome);
+    if (!jaExiste) {
+      bilhete.push({
+        jogo: nomeJogo,
+        mercado: mercado.nome,
+        odd: mercado.oddCasa.toFixed(2)
+      });
+      adicionados++;
+    }
+  });
+  
+  if (adicionados > 0) {
+    atualizarBilheteUI();
+    mostrarToast(`✅ ${adicionados} mercado(s) adicionado(s)`, 'success');
+    checkboxes.forEach(cb => cb.checked = false);
+  } else {
+    mostrarToast('⚠️ Todos os selecionados já estão no bilhete', 'error');
+  }
+}
+
+function removerDoBilhete(indice) {
+  bilhete.splice(indice, 1);
+  atualizarBilheteUI();
+  mostrarToast('🗑️ Item removido', 'info');
+}
+
+function limparBilhete() {
+  bilhete = [];
+  atualizarBilheteUI();
+  mostrarToast('🧹 Bilhete limpo', 'info');
+}
+
+function atualizarBilheteUI() {
+  const painel = document.getElementById('painelBilhete');
+  const lista = document.getElementById('itensBilhete');
+  if (bilhete.length === 0) {
+    painel.style.display = 'none';
+    return;
+  }
+  painel.style.display = 'block';
+  lista.innerHTML = bilhete.map((b, i) => `
+    <div class="bilhete-item">
+      <span>${b.jogo}</span>
+      <span style="font-weight:600;">${b.mercado} @ ${b.odd}</span>
+      <button class="remover-bilhete" onclick="removerDoBilhete(${i})" title="Remover">🗑️</button>
+    </div>
+  `).join('');
+}
+
+function partilharBilhete() {
+  if (bilhete.length === 0) return;
+  const texto = bilhete.map(b => `${b.jogo} -> ${b.mercado} @ ${b.odd}`).join('\n');
+  if (navigator.share) {
+    navigator.share({ text: texto }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(texto).then(() => {
+      mostrarToast('📋 Bilhete copiado!', 'success');
+    });
+  }
+}
+
+function mostrarToast(msg, tipo) {
+  const t = document.createElement('div');
+  t.className = 'toast ' + tipo;
+  t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2500);
+}
+
+// ========== INICIAR ==========
+atualizarDataLabel();
+atualizarIndicadorOddsAPI();  // Mostra o indicador de pedidos logo no arranque
+carregarJogos();
+</script>
+</body>
+</html>
